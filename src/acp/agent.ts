@@ -127,6 +127,10 @@ const BUILTIN_COMMANDS: readonly AvailableCommand[] = [
 		input: { hint: "(no args to show) all | one-at-a-time" },
 	},
 	{ name: "changelog", description: "Show pi changelog" },
+	{
+		name: "reload",
+		description: "Reload extensions, skills, prompts, and context files for this session",
+	},
 ] as const;
 
 /**
@@ -1685,6 +1689,48 @@ export class PiAcpAgent implements ACPAgent {
 					},
 				});
 			}
+			return { stopReason: "end_turn" };
+		}
+
+		if (cmd === "reload") {
+			if (session.isBusy()) {
+				await this.conn.sessionUpdate({
+					sessionId: session.sessionId,
+					update: {
+						sessionUpdate: "agent_message_chunk",
+						content: {
+							type: "text",
+							text: "Wait for the current response to finish before reloading.",
+						},
+					},
+				});
+				return { stopReason: "end_turn" };
+			}
+
+			await piSession.reload();
+
+			const enableSkillCommands = skillCommandsEnabled(session.cwd);
+			const commands = buildCommandList(piSession, enableSkillCommands);
+
+			await this.conn.sessionUpdate({
+				sessionId: session.sessionId,
+				update: {
+					sessionUpdate: "available_commands_update",
+					availableCommands: deduplicateCommands([...commands, ...BUILTIN_COMMANDS]),
+				},
+			});
+
+			await this.conn.sessionUpdate({
+				sessionId: session.sessionId,
+				update: {
+					sessionUpdate: "agent_message_chunk",
+					content: {
+						type: "text",
+						text: "Reloaded extensions, skills, prompts, and context files for this session.",
+					},
+				},
+			});
+
 			return { stopReason: "end_turn" };
 		}
 

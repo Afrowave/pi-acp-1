@@ -116,7 +116,7 @@ export class FakeAgentSession {
 	}
 
 	get extensionRunner() {
-		return undefined;
+		return { getRegisteredCommands: () => [] };
 	}
 
 	get promptTemplates() {
@@ -143,6 +143,11 @@ export class FakeAgentSession {
 
 	async compact(_customInstructions?: string) {
 		return { summary: "compacted", tokensBefore: 100, firstKeptEntryId: "" };
+	}
+
+	reloadCount = 0;
+	async reload(): Promise<void> {
+		this.reloadCount += 1;
 	}
 
 	async exportToHtml(outputPath: string) {

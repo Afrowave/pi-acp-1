@@ -397,6 +397,11 @@ export class PiAcpSession {
 		return this.executePrompt(message, images);
 	}
 
+	/** True when a prompt is currently running or queued, false otherwise. */
+	isBusy(): boolean {
+		return this.promptRunning || this.pendingMessages.length > 0;
+	}
+
 	async cancel(): Promise<void> {
 		this.cancelRequested = true;
 

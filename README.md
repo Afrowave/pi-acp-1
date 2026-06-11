@@ -194,6 +194,7 @@ bun run build
 - `/steering all|one-at-a-time` -- set steering message delivery mode
 - `/follow-up all|one-at-a-time` -- set follow-up message delivery mode
 - `/changelog` -- show pi changelog
+- `/reload` -- reload extensions, skills, prompts, and context files for the current session
 
 ## Authentication
 
